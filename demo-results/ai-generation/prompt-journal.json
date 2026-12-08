@@ -1,0 +1,1068 @@
+[
+  {
+    "attempt": 1,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Design executable integration tests for the Orders API and its Inventory HTTP dependency.\nReturn an object with a scenarios array. Every scenario has a unique camelCase name,\norder (sku string, quantity integer), optional inventoryReply, and expect.\nUse inventoryReply with status and optionally json or rawBody, or with ioError alone.\nOmit inventoryReply to assert that no HTTP call is made.\nexpect contains status, savedOrders, and optionally fields (flat response assertions)\nand readBack (boolean, used for a successful order).\nChoose your own test names, SKUs, quantities, mock bodies and assertions.\nCover successful purchase and lookup, insufficient stock, unknown product, bad\nquantity, connection failure, server failure and inconsistent reservation data.\nThe request sends only quantity to Inventory, using the current SKU in the path.\nA valid reservation contains sku, quantity and integer unitPrice. The order response\ncontains sku, quantity, total (unitPrice times quantity) and status CONFIRMED.\nOn success Orders returns 201 and persists one order. Use a quantity above one to\nverify multiplication. Orders returns 400 for a quantity below one without calling\nInventory. Inventory 404 and 409 propagate. An Inventory 500 or unusable reservation\nresponse maps to 502. An I/O failure maps to 503. No failure saves an order.\nReturn JSON only. Do not supply Java code or modify the endpoint definitions."
+      },
+      {
+        "role": "user",
+        "content": "{\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object"
+    },
+    "max_tokens": 3000,
+    "response": "{\n  \"scenarios\": [\n    {\n      \"order\": \"create\",\n      \"inventoryReply\": null,\n      \"expect\": {\n        \"status\": \"201\",\n        \"savedOrders\": {\n          \"sku\": \"sku\",\n          \"quantity\": \"quantity\",\n          \"total\": \"unitPrice * quantity\"\n        },\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"CONFIRMED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"lookup\",\n      \"inventoryReply\": null,\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": null,\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"lookup\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"lookup\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      }\n    },\n    {\n      \"order\": \"purchase\",\n      \"inventoryReply\": {\n        \"status\": \"400\",\n        \"savedOrders\": null,\n        \"fields\": {\n          \"flatResponse\": {\n            \"status\": \"UNEXPECTED\"\n          }\n        }\n      },\n      \"expect\": {\n        \"status\": \"400\",\n       ",
+    "finish_reason": "length"
+  },
+  {
+    "attempt": 2,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Generate exactly one integration test for: Inventory rejects the reservation with 409 (insufficient stock); Orders also returns 409\nOutput JSON only. Types and format example for a missing product: {\"scenarios\":[{\"name\":\"missingProduct\",\"order\":{\"sku\":\"DEMO\",\"quantity\":1},\"inventoryReply\":{\"status\":404},\"expect\":{\"status\":404,\"savedOrders\":0}}]}. Use the format, but design a test for the requested behavior. A successful Inventory reply is HTTP 200 with a json object containing sku, quantity and integer unitPrice. Orders then returns 201, saves one order, and returns sku, quantity, total and status. Check these through expect.fields and set expect.readBack to true for success. Total is quantity times unitPrice. For invalid quantity omit inventoryReply. For connection failure use inventoryReply containing only ioError (string). Errors save zero orders."
+      },
+      {
+        "role": "user",
+        "content": "{\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object"
+    },
+    "max_tokens": 420,
+    "response": "{\n  \"scenarios\": [\n    {\n      \"name\": \"Invalid quantity\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": \"invalid\"\n      },\n      \"inventoryReply\": {\n        \"status\": 400,\n        \"savedOrders\": 0\n      },\n      \"expect\": {\n        \"status\": 400,\n        \"savedOrders\": 0\n      }\n    },\n    {\n      \"name\": \"Missing product\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": 1\n      },\n      \"inventoryReply\": {\n        \"status\": 404,\n        \"savedOrders\": 0\n      },\n      \"expect\": {\n        \"status\": 404,\n        \"savedOrders\": 0\n      }\n    },\n    {\n      \"name\": \"Order returns 401\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": 1\n      },\n      \"inventoryReply\": {\n        \"status\": 401,\n        \"savedOrders\": 0\n      },\n      \"expect\": {\n        \"status\": 401,\n        \"savedOrders\": 0\n      }\n    },\n    {\n      \"name\": \"Order returns 401\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": 1\n      },\n      \"inventoryReply\": {\n        \"status\": 401,\n        \"savedOrders\": 0\n      },\n      \"expect\": {\n        \"status\": 401,\n        \"savedOrders\": 0\n      }\n    },\n    {\n      \"name\": \"Order returns 401\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": 1\n      },\n      \"inventoryReply\": {\n        \"status\": 401,\n        \"savedOrders\": 0\n      },\n      \"expect\": {\n        \"status\": 40",
+    "finish_reason": "length"
+  },
+  {
+    "attempt": 3,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Generate exactly one integration test for: Orders refuses zero quantity with HTTP 400 and never calls Inventory\nOutput JSON only. Types and format example for a missing product: {\"scenarios\":[{\"name\":\"missingProduct\",\"order\":{\"sku\":\"DEMO\",\"quantity\":1},\"inventoryReply\":{\"status\":404},\"expect\":{\"status\":404,\"savedOrders\":0}}]}. Use the format, but design a test for the requested behavior. A successful Inventory reply is HTTP 200 with a json object containing sku, quantity and integer unitPrice. Orders then returns 201, saves one order, and returns sku, quantity, total and status. Check these through expect.fields and set expect.readBack to true for success. Total is quantity times unitPrice. For invalid quantity omit inventoryReply. For connection failure use inventoryReply containing only ioError (string). Errors save zero orders."
+      },
+      {
+        "role": "user",
+        "content": "{\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object"
+    },
+    "max_tokens": 420,
+    "response": "{\n  \"scenarios\": [\n    {\n      \"name\": \"invalidQuantity\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": \"0\"\n      },\n      \"inventoryReply\": {\n        \"status\": 400,\n        \"savedOrders\": 0\n      },\n      \"expect\": {\n        \"status\": 400,\n        \"savedOrders\": 0\n      }\n    },\n    {\n      \"name\": \"validQuantity\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": 1\n      },\n      \"inventoryReply\": {\n        \"status\": 200,\n        \"savedOrders\": 1,\n        \"total\": 1,\n        \"status\": 201,\n        \"savedOrders\": 1,\n        \"total\": 1,\n        \"status\": 201\n      },\n      \"expect\": {\n        \"status\": 201,\n        \"savedOrders\": 1,\n        \"total\": 1,\n        \"status\": 201\n      }\n    },\n    {\n      \"name\": \"connectionFailure\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": 1\n      },\n      \"inventoryReply\": {\n        \"status\": 400,\n        \"savedOrders\": 0,\n        \"ioError\": \"ioError\"\n      },\n      \"expect\": {\n        \"status\": 400,\n        \"savedOrders\": 0,\n        \"ioError\": \"ioError\"\n      }\n    }\n  ]\n}",
+    "finish_reason": "stop"
+  },
+  {
+    "attempt": 4,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Generate exactly one integration test for: Orders confirms a purchase of three units with a matching Inventory reservation and verifies the total\nOutput JSON only. Types and format example for a missing product: {\"scenarios\":[{\"name\":\"missingProduct\",\"order\":{\"sku\":\"DEMO\",\"quantity\":1},\"inventoryReply\":{\"status\":404},\"expect\":{\"status\":404,\"savedOrders\":0}}]}. Use the format, but design a test for the requested behavior. A successful Inventory reply is HTTP 200 with a json object containing sku, quantity and integer unitPrice. Orders then returns 201, saves one order, and returns sku, quantity, total and status. Check these through expect.fields and set expect.readBack to true for success. Total is quantity times unitPrice. For invalid quantity omit inventoryReply. For connection failure use inventoryReply containing only ioError (string). Errors save zero orders."
+      },
+      {
+        "role": "user",
+        "content": "{\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object"
+    },
+    "max_tokens": 420,
+    "response": "{\n  \"scenarios\": [\n    {\n      \"name\": \"validOrder\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": 3,\n        \"unitPrice\": 10\n      },\n      \"inventoryReply\": {\n        \"status\": 200,\n        \"savedOrders\": 0\n      },\n      \"expect\": {\n        \"status\": 201,\n        \"savedOrders\": 1,\n        \"total\": 30,\n        \"unitPrice\": 10\n      }\n    },\n    {\n      \"name\": \"invalidQuantity\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": 1,\n        \"unitPrice\": 10\n      },\n      \"inventoryReply\": {\n        \"status\": 404,\n        \"savedOrders\": 0\n      },\n      \"expect\": {\n        \"status\": 201,\n        \"savedOrders\": 0,\n        \"total\": 0,\n        \"unitPrice\": 0\n      }\n    },\n    {\n      \"name\": \"connectionFailure\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": 4,\n        \"unitPrice\": 10\n      },\n      \"inventoryReply\": {\n        \"status\": 404,\n        \"savedOrders\": 0\n      },\n      \"expect\": {\n        \"status\": 201,\n        \"savedOrders\": 0,\n        \"total\": 0,\n        \"unitPrice\": 0\n      }\n    }\n  ]\n}",
+    "finish_reason": "stop"
+  },
+  {
+    "attempt": 5,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Generate exactly one integration test for: Inventory has insufficient stock: Inventory replies 409 and Orders replies 409\nOutput JSON only. Types and format example for a missing product: {\"scenarios\":[{\"name\":\"missingProduct\",\"order\":{\"sku\":\"DEMO\",\"quantity\":1},\"inventoryReply\":{\"status\":404},\"expect\":{\"status\":404,\"savedOrders\":0}}]}. Use the format, but design a test for the requested behavior. A successful Inventory reply is HTTP 200 with a json object containing sku, quantity and integer unitPrice. Orders then returns 201, saves one order, and returns sku, quantity, total and status. Check these through expect.fields and set expect.readBack to true for success. Total is quantity times unitPrice. For invalid quantity omit inventoryReply. For connection failure use inventoryReply containing only ioError (string). Errors save zero orders."
+      },
+      {
+        "role": "user",
+        "content": "{\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9_]*$"
+                },
+                "order": {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sku",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                },
+                "inventoryReply": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 599
+                        },
+                        "json": {
+                          "type": "object",
+                          "properties": {
+                            "sku": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "integer"
+                            },
+                            "unitPrice": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sku",
+                            "quantity",
+                            "unitPrice"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "rawBody": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ioError": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ioError"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "expect": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 599
+                    },
+                    "savedOrders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "fields": {
+                      "type": "object",
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "readBack": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "savedOrders"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "order",
+                "expect"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "scenarios"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "max_tokens": 420,
+    "response": "{\n  \"scenarios\": [\n    {\n      \"name\": \"missingProduct\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": 1\n      },\n      \"expect\": {\n        \"status\": 404,\n        \"savedOrders\": 0\n      }\n    }\n  ]\n}",
+    "finish_reason": "stop"
+  },
+  {
+    "attempt": 6,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Generate exactly one integration test for: A zero quantity returns HTTP 400 from Orders with no Inventory call\nOutput JSON only. Types and format example for a missing product: {\"scenarios\":[{\"name\":\"missingProduct\",\"order\":{\"sku\":\"DEMO\",\"quantity\":1},\"inventoryReply\":{\"status\":404},\"expect\":{\"status\":404,\"savedOrders\":0}}]}. Use the format, but design a test for the requested behavior. A successful Inventory reply is HTTP 200 with a json object containing sku, quantity and integer unitPrice. Orders then returns 201, saves one order, and returns sku, quantity, total and status. Check these through expect.fields and set expect.readBack to true for success. Total is quantity times unitPrice. For invalid quantity omit inventoryReply. For connection failure use inventoryReply containing only ioError (string). Errors save zero orders."
+      },
+      {
+        "role": "user",
+        "content": "{\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9_]*$"
+                },
+                "order": {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sku",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                },
+                "inventoryReply": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 599
+                        },
+                        "json": {
+                          "type": "object",
+                          "properties": {
+                            "sku": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "integer"
+                            },
+                            "unitPrice": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sku",
+                            "quantity",
+                            "unitPrice"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "rawBody": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ioError": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ioError"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "expect": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 599
+                    },
+                    "savedOrders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "fields": {
+                      "type": "object",
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "readBack": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "savedOrders"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "order",
+                "expect"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "scenarios"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "max_tokens": 420,
+    "response": "{\n  \"scenarios\": [\n    {\n      \"name\": \"validOrder\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": 1\n      },\n      \"expect\": {\n        \"status\": 201,\n        \"savedOrders\": 1,\n        \"readBack\": true\n      }\n    }\n  ]\n}",
+    "finish_reason": "stop"
+  },
+  {
+    "attempt": 7,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Generate exactly one integration test for: Successful order with matching Inventory reservation, assert the calculated total\nOutput JSON only. Types and format example for a missing product: {\"scenarios\":[{\"name\":\"missingProduct\",\"order\":{\"sku\":\"DEMO\",\"quantity\":1},\"inventoryReply\":{\"status\":404},\"expect\":{\"status\":404,\"savedOrders\":0}}]}. Use the format, but design a test for the requested behavior. A successful Inventory reply is HTTP 200 with a json object containing sku, quantity and integer unitPrice. Orders then returns 201, saves one order, and returns sku, quantity, total and status. Check these through expect.fields and set expect.readBack to true for success. Total is quantity times unitPrice. For invalid quantity omit inventoryReply. For connection failure use inventoryReply containing only ioError (string). Errors save zero orders."
+      },
+      {
+        "role": "user",
+        "content": "{\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9_]*$"
+                },
+                "order": {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sku",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                },
+                "inventoryReply": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 599
+                        },
+                        "json": {
+                          "type": "object",
+                          "properties": {
+                            "sku": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "integer"
+                            },
+                            "unitPrice": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sku",
+                            "quantity",
+                            "unitPrice"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "rawBody": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ioError": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ioError"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "expect": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 599
+                    },
+                    "savedOrders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "fields": {
+                      "type": "object",
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "readBack": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "savedOrders"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "order",
+                "expect"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "scenarios"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "max_tokens": 420,
+    "response": "{\n  \"scenarios\": [\n    {\n      \"name\": \"validOrder\",\n      \"order\": {\n        \"sku\": \"DEMO\",\n        \"quantity\": 1\n      },\n      \"expect\": {\n        \"status\": 201,\n        \"savedOrders\": 1,\n        \"readBack\": true\n      },\n      \"inventoryReply\": {\n        \"status\": 404,\n        \"json\": {\n          \"sku\": \"DEMO\",\n          \"quantity\": 1,\n          \"unitPrice\": 100\n        }\n      }\n    }\n  ]\n}",
+    "finish_reason": "stop"
+  },
+  {
+    "attempt": 8,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Generate exactly one integration test. Return only JSON matching the schema. Choose a descriptive camelCase name, a SKU and a quantity. A successful Inventory reply is HTTP 200 with a json object containing sku, quantity and integer unitPrice. Orders then returns 201, saves one order, and returns sku, quantity, total and status. Check these through expect.fields and set expect.readBack to true for success. Total is quantity times unitPrice. For invalid quantity omit inventoryReply. For connection failure use inventoryReply containing only ioError (string). Errors save zero orders."
+      },
+      {
+        "role": "user",
+        "content": "{\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}\nBehavior to test: Inventory has insufficient stock: Inventory replies 409 and Orders replies 409"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9_]*$"
+                },
+                "order": {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sku",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                },
+                "inventoryReply": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 599
+                        },
+                        "json": {
+                          "type": "object",
+                          "properties": {
+                            "sku": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "integer"
+                            },
+                            "unitPrice": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sku",
+                            "quantity",
+                            "unitPrice"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "rawBody": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ioError": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ioError"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "expect": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 599
+                    },
+                    "savedOrders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "fields": {
+                      "type": "object",
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "readBack": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "savedOrders"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "order",
+                "expect"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "scenarios"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "max_tokens": 420,
+    "response": "{\n  \"scenarios\": [\n    {\n      \"name\": \"invalidQuantity\",\n      \"order\": {\n        \"sku\": \"invalid\",\n        \"quantity\": 100\n      },\n      \"expect\": {\n        \"status\": 409,\n        \"savedOrders\": 0,\n        \"readBack\": true\n      }\n    }\n  ]\n}",
+    "finish_reason": "stop"
+  },
+  {
+    "attempt": 9,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Generate exactly one integration test. Return only JSON matching the schema. Choose a descriptive camelCase name, a SKU and a quantity. A successful Inventory reply is HTTP 200 with a json object containing sku, quantity and integer unitPrice. Orders then returns 201, saves one order, and returns sku, quantity, total and status. Check these through expect.fields and set expect.readBack to true for success. Total is quantity times unitPrice. For invalid quantity omit inventoryReply. For connection failure use inventoryReply containing only ioError (string). Errors save zero orders."
+      },
+      {
+        "role": "user",
+        "content": "{\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}\nBehavior to test: A zero quantity returns HTTP 400 from Orders with no Inventory call"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9_]*$"
+                },
+                "order": {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sku",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                },
+                "inventoryReply": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 599
+                        },
+                        "json": {
+                          "type": "object",
+                          "properties": {
+                            "sku": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "integer"
+                            },
+                            "unitPrice": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sku",
+                            "quantity",
+                            "unitPrice"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "rawBody": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ioError": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ioError"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "expect": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 599
+                    },
+                    "savedOrders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "fields": {
+                      "type": "object",
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "readBack": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "savedOrders"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "order",
+                "expect"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "scenarios"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "max_tokens": 420,
+    "response": "{\n  \"scenarios\": [\n    {\n      \"name\": \"validQuantity\",\n      \"order\": {\n        \"sku\": \"12345\",\n        \"quantity\": 10\n      },\n      \"expect\": {\n        \"status\": 201,\n        \"savedOrders\": 1,\n        \"readBack\": true\n      }\n    }\n  ]\n}",
+    "finish_reason": "stop"
+  },
+  {
+    "attempt": 10,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Generate exactly one integration test. Return only JSON matching the schema. Choose a descriptive camelCase name, a SKU and a quantity. A successful Inventory reply is HTTP 200 with a json object containing sku, quantity and integer unitPrice. Orders then returns 201, saves one order, and returns sku, quantity, total and status. Check these through expect.fields and set expect.readBack to true for success. Total is quantity times unitPrice. For invalid quantity omit inventoryReply. For connection failure use inventoryReply containing only ioError (string). Errors save zero orders."
+      },
+      {
+        "role": "user",
+        "content": "{\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}\nBehavior to test: Successful order with matching Inventory reservation, assert the calculated total"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9_]*$"
+                },
+                "order": {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sku",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                },
+                "inventoryReply": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 599
+                        },
+                        "json": {
+                          "type": "object",
+                          "properties": {
+                            "sku": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "integer"
+                            },
+                            "unitPrice": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sku",
+                            "quantity",
+                            "unitPrice"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "rawBody": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ioError": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ioError"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "expect": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 599
+                    },
+                    "savedOrders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "fields": {
+                      "type": "object",
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "readBack": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "savedOrders"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "order",
+                "expect"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "scenarios"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "max_tokens": 420,
+    "response": "{\n  \"scenarios\": [\n    {\n      \"name\": \"valid_order\",\n      \"order\": {\n        \"sku\": \"SKU1\",\n        \"quantity\": 10\n      },\n      \"expect\": {\n        \"status\": 201,\n        \"savedOrders\": 1,\n        \"readBack\": true\n      },\n      \"inventoryReply\": {\n        \"status\": 200,\n        \"json\": {\n          \"sku\": \"SKU1\",\n          \"quantity\": 10,\n          \"unitPrice\": 10\n        }\n      }\n    }\n  ]\n}",
+    "finish_reason": "stop"
+  }
+]

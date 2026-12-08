@@ -1,0 +1,19 @@
+server:
+  port: ${SERVER_PORT:8081}
+spring:
+  application:
+    name: inventory-service
+  datasource:
+    url: jdbc:h2:mem:inventory;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+  mvc:
+    problemdetails:
+      enabled: true

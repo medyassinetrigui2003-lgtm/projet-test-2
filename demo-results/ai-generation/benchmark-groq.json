@@ -1,0 +1,104 @@
+{
+  "models": [
+    {
+      "model": "openai/gpt-oss-20b",
+      "trials": 4,
+      "qualifying": 3,
+      "generated": 4,
+      "junit_passed": 3,
+      "api_errors": 0,
+      "junit_unmeasured": 0,
+      "median_seconds": 1.19,
+      "coverage": {
+        "line": {
+          "covered": 29,
+          "total": 34
+        },
+        "branch": {
+          "covered": 7,
+          "total": 14
+        }
+      },
+      "faults": {
+        "detected": 4,
+        "total": 5,
+        "cases": {
+          "01-wrong-total": "detected",
+          "02-wrong-route": "detected",
+          "03-wrong-payload": "detected",
+          "04-wrong-error-status": "detected",
+          "05-missing-validation": "survived"
+        }
+      }
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "trials": 4,
+      "qualifying": 4,
+      "generated": 4,
+      "junit_passed": 4,
+      "api_errors": 0,
+      "junit_unmeasured": 0,
+      "median_seconds": 1.46,
+      "coverage": {
+        "line": {
+          "covered": 29,
+          "total": 34
+        },
+        "branch": {
+          "covered": 7,
+          "total": 14
+        }
+      },
+      "faults": {
+        "detected": 5,
+        "total": 5,
+        "cases": {
+          "01-wrong-total": "detected",
+          "02-wrong-route": "detected",
+          "03-wrong-payload": "detected",
+          "04-wrong-error-status": "detected",
+          "05-missing-validation": "detected"
+        }
+      }
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "trials": 4,
+      "qualifying": 4,
+      "generated": 4,
+      "junit_passed": 4,
+      "api_errors": 0,
+      "junit_unmeasured": 0,
+      "median_seconds": 0.91,
+      "coverage": {
+        "line": {
+          "covered": 29,
+          "total": 34
+        },
+        "branch": {
+          "covered": 7,
+          "total": 14
+        }
+      },
+      "faults": {
+        "detected": 5,
+        "total": 5,
+        "cases": {
+          "01-wrong-total": "detected",
+          "02-wrong-route": "detected",
+          "03-wrong-payload": "detected",
+          "04-wrong-error-status": "detected",
+          "05-missing-validation": "detected"
+        }
+      }
+    }
+  ],
+  "repetitions": 1,
+  "local": false,
+  "best": null,
+  "leaders": [
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b"
+  ]
+}

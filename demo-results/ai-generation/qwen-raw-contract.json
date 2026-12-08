@@ -1,0 +1,36 @@
+{
+  "orders": {
+    "createPath": "/api/orders",
+    "readPath": "/api/orders/{id}"
+  },
+  "inventory": {
+    "baseUrl": "http://localhost:8081",
+    "reservationPath": "/api/products/{sku}/reservations",
+    "method": "POST",
+    "bodyFromOrder": {
+      "quantity": "quantity"
+    }
+  },
+  "scenarios": [
+    {
+      "name": "valid_order",
+      "order": {
+        "sku": "SKU1",
+        "quantity": 10
+      },
+      "expect": {
+        "status": 201,
+        "savedOrders": 1,
+        "readBack": true
+      },
+      "inventoryReply": {
+        "status": 200,
+        "json": {
+          "sku": "SKU1",
+          "quantity": 10,
+          "unitPrice": 10
+        }
+      }
+    }
+  ]
+}

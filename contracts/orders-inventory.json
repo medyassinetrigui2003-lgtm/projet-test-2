@@ -1,0 +1,61 @@
+{
+  "orders": {
+    "createPath": "/api/orders",
+    "readPath": "/api/orders/{id}"
+  },
+  "inventory": {
+    "baseUrl": "http://localhost:8081",
+    "reservationPath": "/api/products/{sku}/reservations",
+    "method": "POST",
+    "bodyFromOrder": {"quantity": "quantity"}
+  },
+  "scenarios": [
+    {
+      "name": "createsAndReadsOrderWithCorrectTotal",
+      "order": {"sku": "LAPTOP-001", "quantity": 2},
+      "inventoryReply": {"status": 200, "json": {"sku": "LAPTOP-001", "quantity": 2, "unitPrice": 2500}},
+      "expect": {"status": 201, "fields": {"sku": "LAPTOP-001", "quantity": 2, "total": 5000, "status": "CONFIRMED"}, "savedOrders": 1, "readBack": true}
+    },
+    {
+      "name": "insufficientStockDoesNotPersistOrder",
+      "order": {"sku": "SCREEN-001", "quantity": 1},
+      "inventoryReply": {"status": 409},
+      "expect": {"status": 409, "savedOrders": 0}
+    },
+    {
+      "name": "unknownProductDoesNotPersistOrder",
+      "order": {"sku": "UNKNOWN", "quantity": 1},
+      "inventoryReply": {"status": 404},
+      "expect": {"status": 404, "savedOrders": 0}
+    },
+    {
+      "name": "remoteServerFailureReturns502",
+      "order": {"sku": "LAPTOP-001", "quantity": 2},
+      "inventoryReply": {"status": 500},
+      "expect": {"status": 502, "savedOrders": 0}
+    },
+    {
+      "name": "connectionFailureReturns503",
+      "order": {"sku": "LAPTOP-001", "quantity": 2},
+      "inventoryReply": {"ioError": "Connection refused"},
+      "expect": {"status": 503, "savedOrders": 0}
+    },
+    {
+      "name": "incompatibleResponseDoesNotPersistOrder",
+      "order": {"sku": "LAPTOP-001", "quantity": 2},
+      "inventoryReply": {"status": 200, "json": {"sku": "WRONG-SKU", "quantity": 2, "unitPrice": 2500}},
+      "expect": {"status": 502, "savedOrders": 0}
+    },
+    {
+      "name": "invalidQuantityNeverCallsInventory",
+      "order": {"sku": "LAPTOP-001", "quantity": 0},
+      "expect": {"status": 400, "savedOrders": 0}
+    },
+    {
+      "name": "malformedResponseReturns502",
+      "order": {"sku": "LAPTOP-001", "quantity": 2},
+      "inventoryReply": {"status": 200, "rawBody": "not-json"},
+      "expect": {"status": 502, "savedOrders": 0}
+    }
+  ]
+}

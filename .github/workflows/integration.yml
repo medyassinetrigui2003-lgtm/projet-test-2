@@ -1,0 +1,114 @@
+name: Tests d’intégration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      diagnostic_ia:
+        description: Envoyer les extraits JUnit à Groq pour expliquer les échecs
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  junit:
+    name: JUnit sur ${{ matrix.database }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - database: h2
+            maven: mvn -B -ntp verify
+            reports: inventory-service/target/surefire-reports order-service/target/surefire-reports
+          - database: postgresql
+            maven: mvn -B -ntp -pl order-service -Ppostgres-it test
+            reports: order-service/target/surefire-reports
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Vérifier les tests générés
+        run: python scripts/generate-integration-tests.py --check
+      - name: Exécuter Maven
+        id: tests
+        run: |
+          mkdir -p ci-results
+          ${{ matrix.maven }} 2>&1 | tee ci-results/maven.log
+        shell: bash
+      - name: Préparer le diagnostic JUnit
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' && steps.tests.outcome != '' }}
+        run: |
+          python scripts/explain-test-failures.py \
+            --reports ${{ matrix.reports }} \
+            --output ci-results/diagnostic.md
+      - name: Ajouter une explication IA en cas d’échec
+        if: ${{ failure() && steps.tests.outcome == 'failure' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.diagnostic_ia }}
+        timeout-minutes: 2
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        shell: bash
+        run: |
+          if ! python scripts/explain-test-failures.py \
+            --reports ${{ matrix.reports }} \
+            --output ci-results/diagnostic.md --provider groq; then
+            echo "::warning::L’explication IA est indisponible. Le diagnostic JUnit est conservé."
+          fi
+      - name: Afficher le diagnostic
+        if: ${{ !cancelled() && hashFiles('ci-results/diagnostic.md') != '' }}
+        shell: bash
+        run: cat ci-results/diagnostic.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Conserver les résultats
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-${{ matrix.database }}
+          if-no-files-found: ignore
+          path: |
+            ci-results/
+            **/target/surefire-reports/
+
+  compose:
+    name: Commande réelle avec Docker Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Démarrer les deux services
+        run: docker compose up --build --wait --wait-timeout 120
+      - name: Vérifier la commande et le stock
+        shell: bash
+        run: |
+          product=http://127.0.0.1:8081/api/products/LAPTOP-001
+          orders=http://127.0.0.1:8082/api/orders
+          before=$(curl --fail-with-body -sS "$product" | jq -r '.stock')
+          status=$(curl --fail-with-body -sS -o order.json -w '%{http_code}' \
+            -H 'Content-Type: application/json' -d '{"sku":"LAPTOP-001","quantity":2}' "$orders")
+          test "$status" = 201
+          jq -e '.status == "CONFIRMED" and .total == 5000' order.json
+          id=$(jq -er '.id' order.json)
+          curl --fail-with-body -sS "$orders/$id" | jq -e --arg id "$id" '.id == $id and .status == "CONFIRMED"'
+          after=$(curl --fail-with-body -sS "$product" | jq -r '.stock')
+          test "$before" = 10
+          test "$after" = 8
+      - name: Afficher les journaux en cas d’échec
+        if: ${{ failure() }}
+        run: docker compose logs --no-color
+      - name: Arrêter les conteneurs
+        if: ${{ always() }}
+        run: docker compose down

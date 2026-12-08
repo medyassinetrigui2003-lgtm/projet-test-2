@@ -1,0 +1,27 @@
+{
+  "orders": {
+    "createPath": "/api/orders",
+    "readPath": "/api/orders/{id}"
+  },
+  "inventory": {
+    "baseUrl": "http://localhost:8081",
+    "reservationPath": "/api/products/{sku}/reservations",
+    "method": "POST",
+    "bodyFromOrder": {
+      "quantity": "quantity"
+    }
+  },
+  "scenarios": [
+    {
+      "name": "zero_quantity_returns_http_400",
+      "order": {
+        "sku": "SKU",
+        "quantity": 0
+      },
+      "expect": {
+        "status": 400,
+        "savedOrders": 0
+      }
+    }
+  ]
+}

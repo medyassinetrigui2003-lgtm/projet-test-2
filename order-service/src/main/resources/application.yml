@@ -1,0 +1,21 @@
+server:
+  port: ${SERVER_PORT:8082}
+inventory:
+  base-url: ${INVENTORY_BASE_URL:http://localhost:8081}
+spring:
+  http:
+    client:
+      connect-timeout: 2s
+      read-timeout: 3s
+  application:
+    name: order-service
+  datasource:
+    url: jdbc:h2:mem:orders;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  mvc:
+    problemdetails:
+      enabled: true

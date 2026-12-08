@@ -1,0 +1,12 @@
+**
+!pom.xml
+!inventory-service/
+!inventory-service/pom.xml
+!inventory-service/src/
+!inventory-service/src/main/
+!inventory-service/src/main/**
+!order-service/
+!order-service/pom.xml
+!order-service/src/
+!order-service/src/main/
+!order-service/src/main/**

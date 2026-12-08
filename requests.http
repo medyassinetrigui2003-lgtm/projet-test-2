@@ -1,0 +1,26 @@
+### Catalogue
+GET http://localhost:8081/api/products
+
+### Create an order (stock decreases)
+POST http://localhost:8082/api/orders
+Content-Type: application/json
+
+{"sku":"LAPTOP-001","quantity":2}
+
+### Out of stock -> 409
+POST http://localhost:8082/api/orders
+Content-Type: application/json
+
+{"sku":"SCREEN-001","quantity":1}
+
+### Unknown product -> 404
+POST http://localhost:8082/api/orders
+Content-Type: application/json
+
+{"sku":"UNKNOWN","quantity":1}
+
+### Invalid quantity -> 400
+POST http://localhost:8082/api/orders
+Content-Type: application/json
+
+{"sku":"LAPTOP-001","quantity":0}

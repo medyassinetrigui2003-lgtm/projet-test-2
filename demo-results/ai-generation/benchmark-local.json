@@ -1,0 +1,43 @@
+{
+  "models": [
+    {
+      "model": "Qwen local · brut",
+      "coverage": {
+        "line": {
+          "covered": 24,
+          "total": 34
+        },
+        "branch": {
+          "covered": 5,
+          "total": 14
+        }
+      },
+      "faults": {
+        "detected": 2,
+        "total": 5
+      },
+      "trials": 1,
+      "qualifying": 0
+    },
+    {
+      "model": "Qwen local · relu",
+      "coverage": {
+        "line": {
+          "covered": 27,
+          "total": 34
+        },
+        "branch": {
+          "covered": 7,
+          "total": 14
+        }
+      },
+      "faults": {
+        "detected": 4,
+        "total": 5
+      },
+      "trials": 3,
+      "qualifying": 3
+    }
+  ],
+  "local": true
+}

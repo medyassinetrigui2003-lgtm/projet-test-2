@@ -1,0 +1,980 @@
+[
+  {
+    "attempt": 11,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Design executable integration tests from the supplied specification.\nReturn only a JSON object matching the supplied scenario schema.\nChoose concrete inputs, dependency mock responses, and observable assertions.\nWhen no focus is given, cover successful interactions, validation boundaries,\ndependency errors, and incompatible responses described in the specification.\nCheck important response values and persisted state, in addition to status codes.\nUse distinct test names and deterministic test data.\nDerive expected behavior from the specification. Do not invent undocumented behavior."
+      },
+      {
+        "role": "user",
+        "content": "{\"api\": {\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}, \"specification\": \"# Orders and Inventory behavior\\n\\n- The order input has a SKU and an integer quantity. Quantity below one yields HTTP 400 before any Inventory call. Omit the Inventory mock for this case.\\n- For a valid order, Orders sends the quantity to Inventory using the SKU in the reservation path. A valid reservation returns HTTP 200 with the same SKU and quantity and an integer unit price.\\n- On success Orders returns HTTP 201 and saves one order. The response includes the SKU, quantity, total, and status CONFIRMED. The total is the quantity multiplied by the unit price. Use a quantity greater than one to verify multiplication. Enable read-back to verify the saved order.\\n- Inventory returns HTTP 404 for an unknown product and HTTP 409 for insufficient stock. Orders propagates those statuses. Inventory HTTP 500, malformed JSON, or a reservation inconsistent with the order yields HTTP 502. A connection failure yields HTTP 503. No failing order is saved.\\n- In the scenario format, an Inventory mock supplies an HTTP status with an optional JSON or raw body, or supplies only an I/O error string. The expected response can include flat JSON field assertions and a check that the saved order is readable.\\n\", \"scenarioSchema\": {\"type\": \"object\", \"properties\": {\"scenarios\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\", \"pattern\": \"^[a-z][A-Za-z0-9_]*$\"}, \"order\": {\"type\": \"object\", \"properties\": {\"sku\": {\"type\": \"string\"}, \"quantity\": {\"type\": \"integer\"}}, \"required\": [\"sku\", \"quantity\"], \"additionalProperties\": false}, \"inventoryReply\": {\"type\": \"object\", \"anyOf\": [{\"type\": \"object\", \"properties\": {\"status\": {\"type\": \"integer\", \"minimum\": 100, \"maximum\": 599}, \"json\": {\"type\": \"object\", \"properties\": {\"sku\": {\"type\": \"string\"}, \"quantity\": {\"type\": \"integer\"}, \"unitPrice\": {\"type\": \"integer\"}}, \"required\": [\"sku\", \"quantity\", \"unitPrice\"], \"additionalProperties\": false}, \"rawBody\": {\"type\": \"string\"}}, \"required\": [\"status\"], \"additionalProperties\": false}, {\"type\": \"object\", \"properties\": {\"ioError\": {\"type\": \"string\"}}, \"required\": [\"ioError\"], \"additionalProperties\": false}]}, \"expect\": {\"type\": \"object\", \"properties\": {\"status\": {\"type\": \"integer\", \"minimum\": 100, \"maximum\": 599}, \"savedOrders\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 1}, \"fields\": {\"type\": \"object\", \"properties\": {\"sku\": {\"type\": \"string\"}, \"quantity\": {\"type\": \"integer\"}, \"total\": {\"type\": \"integer\"}, \"status\": {\"type\": \"string\"}}, \"required\": [], \"additionalProperties\": false}, \"readBack\": {\"type\": \"boolean\"}}, \"required\": [\"status\", \"savedOrders\"], \"additionalProperties\": false}}, \"required\": [\"name\", \"order\", \"expect\"], \"additionalProperties\": false}, \"minItems\": 1, \"maxItems\": 1}}, \"required\": [\"scenarios\"], \"additionalProperties\": false}, \"focus\": \"Inventory has insufficient stock: Inventory replies 409 and Orders replies 409\"}"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9_]*$"
+                },
+                "order": {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sku",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                },
+                "inventoryReply": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 599
+                        },
+                        "json": {
+                          "type": "object",
+                          "properties": {
+                            "sku": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "integer"
+                            },
+                            "unitPrice": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sku",
+                            "quantity",
+                            "unitPrice"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "rawBody": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ioError": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ioError"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "expect": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 599
+                    },
+                    "savedOrders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "fields": {
+                      "type": "object",
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "readBack": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "savedOrders"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "order",
+                "expect"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "scenarios"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "max_tokens": 420,
+    "response": "{\"scenarios\": [{\"name\": \"createOrder\", \"order\": {\"sku\": \"SKU1\", \"quantity\": 1}, \"expect\": {\"status\": 201, \"savedOrders\": 1, \"fields\": {\"sku\": \"SKU1\", \"quantity\": 1, \"total\": 1, \"status\": \"CONFIRMED\"}}}]}",
+    "finish_reason": "stop"
+  },
+  {
+    "attempt": 12,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Design executable integration tests from the supplied specification.\nReturn only a JSON object matching the supplied scenario schema.\nChoose concrete inputs, dependency mock responses, and observable assertions.\nWhen no focus is given, cover successful interactions, validation boundaries,\ndependency errors, and incompatible responses described in the specification.\nCheck important response values and persisted state, in addition to status codes.\nUse distinct test names and deterministic test data.\nDerive expected behavior from the specification. Do not invent undocumented behavior."
+      },
+      {
+        "role": "user",
+        "content": "{\"api\": {\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}, \"specification\": \"# Orders and Inventory behavior\\n\\n- The order input has a SKU and an integer quantity. Quantity below one yields HTTP 400 before any Inventory call. Omit the Inventory mock for this case.\\n- For a valid order, Orders sends the quantity to Inventory using the SKU in the reservation path. A valid reservation returns HTTP 200 with the same SKU and quantity and an integer unit price.\\n- On success Orders returns HTTP 201 and saves one order. The response includes the SKU, quantity, total, and status CONFIRMED. The total is the quantity multiplied by the unit price. Use a quantity greater than one to verify multiplication. Enable read-back to verify the saved order.\\n- Inventory returns HTTP 404 for an unknown product and HTTP 409 for insufficient stock. Orders propagates those statuses. Inventory HTTP 500, malformed JSON, or a reservation inconsistent with the order yields HTTP 502. A connection failure yields HTTP 503. No failing order is saved.\\n- In the scenario format, an Inventory mock supplies an HTTP status with an optional JSON or raw body, or supplies only an I/O error string. The expected response can include flat JSON field assertions and a check that the saved order is readable.\\n\", \"scenarioSchema\": {\"type\": \"object\", \"properties\": {\"scenarios\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\", \"pattern\": \"^[a-z][A-Za-z0-9_]*$\"}, \"order\": {\"type\": \"object\", \"properties\": {\"sku\": {\"type\": \"string\"}, \"quantity\": {\"type\": \"integer\"}}, \"required\": [\"sku\", \"quantity\"], \"additionalProperties\": false}, \"inventoryReply\": {\"type\": \"object\", \"anyOf\": [{\"type\": \"object\", \"properties\": {\"status\": {\"type\": \"integer\", \"minimum\": 100, \"maximum\": 599}, \"json\": {\"type\": \"object\", \"properties\": {\"sku\": {\"type\": \"string\"}, \"quantity\": {\"type\": \"integer\"}, \"unitPrice\": {\"type\": \"integer\"}}, \"required\": [\"sku\", \"quantity\", \"unitPrice\"], \"additionalProperties\": false}, \"rawBody\": {\"type\": \"string\"}}, \"required\": [\"status\"], \"additionalProperties\": false}, {\"type\": \"object\", \"properties\": {\"ioError\": {\"type\": \"string\"}}, \"required\": [\"ioError\"], \"additionalProperties\": false}]}, \"expect\": {\"type\": \"object\", \"properties\": {\"status\": {\"type\": \"integer\", \"minimum\": 100, \"maximum\": 599}, \"savedOrders\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 1}, \"fields\": {\"type\": \"object\", \"properties\": {\"sku\": {\"type\": \"string\"}, \"quantity\": {\"type\": \"integer\"}, \"total\": {\"type\": \"integer\"}, \"status\": {\"type\": \"string\"}}, \"required\": [], \"additionalProperties\": false}, \"readBack\": {\"type\": \"boolean\"}}, \"required\": [\"status\", \"savedOrders\"], \"additionalProperties\": false}}, \"required\": [\"name\", \"order\", \"expect\"], \"additionalProperties\": false}, \"minItems\": 1, \"maxItems\": 1}}, \"required\": [\"scenarios\"], \"additionalProperties\": false}, \"focus\": \"A zero quantity returns HTTP 400 from Orders with no Inventory call\"}"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9_]*$"
+                },
+                "order": {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sku",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                },
+                "inventoryReply": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 599
+                        },
+                        "json": {
+                          "type": "object",
+                          "properties": {
+                            "sku": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "integer"
+                            },
+                            "unitPrice": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sku",
+                            "quantity",
+                            "unitPrice"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "rawBody": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ioError": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ioError"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "expect": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 599
+                    },
+                    "savedOrders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "fields": {
+                      "type": "object",
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "readBack": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "savedOrders"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "order",
+                "expect"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "scenarios"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "max_tokens": 420,
+    "response": "{\"scenarios\": [{\"name\": \"createOrder\", \"order\": {\"sku\": \"SKU1\", \"quantity\": 1}, \"expect\": {\"status\": 201, \"savedOrders\": 1, \"fields\": {\"sku\": \"SKU1\", \"quantity\": 1, \"total\": 1, \"status\": \"CONFIRMED\"}}}]}",
+    "finish_reason": "stop"
+  },
+  {
+    "attempt": 13,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Design executable integration tests from the supplied specification.\nReturn only a JSON object matching the supplied scenario schema.\nChoose concrete inputs, dependency mock responses, and observable assertions.\nWhen no focus is given, cover successful interactions, validation boundaries,\ndependency errors, and incompatible responses described in the specification.\nCheck important response values and persisted state, in addition to status codes.\nUse distinct test names and deterministic test data.\nDerive expected behavior from the specification. Do not invent undocumented behavior."
+      },
+      {
+        "role": "user",
+        "content": "{\"api\": {\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}, \"specification\": \"# Orders and Inventory behavior\\n\\n- The order input has a SKU and an integer quantity. Quantity below one yields HTTP 400 before any Inventory call. Omit the Inventory mock for this case.\\n- For a valid order, Orders sends the quantity to Inventory using the SKU in the reservation path. A valid reservation returns HTTP 200 with the same SKU and quantity and an integer unit price.\\n- On success Orders returns HTTP 201 and saves one order. The response includes the SKU, quantity, total, and status CONFIRMED. The total is the quantity multiplied by the unit price. Use a quantity greater than one to verify multiplication. Enable read-back to verify the saved order.\\n- Inventory returns HTTP 404 for an unknown product and HTTP 409 for insufficient stock. Orders propagates those statuses. Inventory HTTP 500, malformed JSON, or a reservation inconsistent with the order yields HTTP 502. A connection failure yields HTTP 503. No failing order is saved.\\n- In the scenario format, an Inventory mock supplies an HTTP status with an optional JSON or raw body, or supplies only an I/O error string. The expected response can include flat JSON field assertions and a check that the saved order is readable.\\n\", \"scenarioSchema\": {\"type\": \"object\", \"properties\": {\"scenarios\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\", \"pattern\": \"^[a-z][A-Za-z0-9_]*$\"}, \"order\": {\"type\": \"object\", \"properties\": {\"sku\": {\"type\": \"string\"}, \"quantity\": {\"type\": \"integer\"}}, \"required\": [\"sku\", \"quantity\"], \"additionalProperties\": false}, \"inventoryReply\": {\"type\": \"object\", \"anyOf\": [{\"type\": \"object\", \"properties\": {\"status\": {\"type\": \"integer\", \"minimum\": 100, \"maximum\": 599}, \"json\": {\"type\": \"object\", \"properties\": {\"sku\": {\"type\": \"string\"}, \"quantity\": {\"type\": \"integer\"}, \"unitPrice\": {\"type\": \"integer\"}}, \"required\": [\"sku\", \"quantity\", \"unitPrice\"], \"additionalProperties\": false}, \"rawBody\": {\"type\": \"string\"}}, \"required\": [\"status\"], \"additionalProperties\": false}, {\"type\": \"object\", \"properties\": {\"ioError\": {\"type\": \"string\"}}, \"required\": [\"ioError\"], \"additionalProperties\": false}]}, \"expect\": {\"type\": \"object\", \"properties\": {\"status\": {\"type\": \"integer\", \"minimum\": 100, \"maximum\": 599}, \"savedOrders\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 1}, \"fields\": {\"type\": \"object\", \"properties\": {\"sku\": {\"type\": \"string\"}, \"quantity\": {\"type\": \"integer\"}, \"total\": {\"type\": \"integer\"}, \"status\": {\"type\": \"string\"}}, \"required\": [], \"additionalProperties\": false}, \"readBack\": {\"type\": \"boolean\"}}, \"required\": [\"status\", \"savedOrders\"], \"additionalProperties\": false}}, \"required\": [\"name\", \"order\", \"expect\"], \"additionalProperties\": false}, \"minItems\": 1, \"maxItems\": 1}}, \"required\": [\"scenarios\"], \"additionalProperties\": false}, \"focus\": \"Successful order with matching Inventory reservation, assert the calculated total\"}"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9_]*$"
+                },
+                "order": {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sku",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                },
+                "inventoryReply": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 599
+                        },
+                        "json": {
+                          "type": "object",
+                          "properties": {
+                            "sku": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "integer"
+                            },
+                            "unitPrice": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sku",
+                            "quantity",
+                            "unitPrice"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "rawBody": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ioError": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ioError"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "expect": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 599
+                    },
+                    "savedOrders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "fields": {
+                      "type": "object",
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "readBack": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "savedOrders"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "order",
+                "expect"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "scenarios"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "max_tokens": 420,
+    "response": "{\"scenarios\": [{\"name\": \"createOrder\", \"order\": {\"sku\": \"SKU1\", \"quantity\": 1}, \"expect\": {\"status\": 201, \"savedOrders\": 1, \"fields\": {\"sku\": \"SKU1\", \"quantity\": 1, \"total\": 1, \"status\": \"CONFIRMED\"}}}]}",
+    "finish_reason": "stop"
+  },
+  {
+    "attempt": 14,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Design executable integration tests from the supplied specification.\nReturn only a JSON object matching the scenario schema.\nWhen a focus is given, test only that behavior.\nChoose concrete inputs and observable assertions. Include a mock for each expected dependency call.\nWhen no focus is given, cover successful interactions, validation boundaries,\ndependency errors, and incompatible responses described in the specification.\nCheck important response values and persisted state, in addition to status codes.\nUse distinct test names and deterministic test data.\nDerive expected behavior from the specification. Do not invent undocumented behavior."
+      },
+      {
+        "role": "user",
+        "content": "Generate one scenario for this behavior: Inventory has insufficient stock: Inventory replies 409 and Orders replies 409\n\nAPI contract:\n{\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}\n\nSpecification:\n# Orders and Inventory behavior\n\n- The order input has a SKU and an integer quantity. Quantity below one yields HTTP 400 before any Inventory call. Omit the Inventory mock for this case.\n- For a valid order, Orders sends the quantity to Inventory using the SKU in the reservation path. A valid reservation returns HTTP 200 with the same SKU and quantity and an integer unit price.\n- On success Orders returns HTTP 201 and saves one order. The response includes the SKU, quantity, total, and status CONFIRMED. The total is the quantity multiplied by the unit price. Use a quantity greater than one to verify multiplication. Enable read-back to verify the saved order.\n- Inventory returns HTTP 404 for an unknown product and HTTP 409 for insufficient stock. Orders propagates those statuses. Inventory HTTP 500, malformed JSON, or a reservation inconsistent with the order yields HTTP 502. A connection failure yields HTTP 503. No failing order is saved.\n- In the scenario format, an Inventory mock supplies an HTTP status with an optional JSON or raw body, or supplies only an I/O error string. The expected response can include flat JSON field assertions and a check that the saved order is readable.\n"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9_]*$"
+                },
+                "order": {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sku",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                },
+                "inventoryReply": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 599
+                        },
+                        "json": {
+                          "type": "object",
+                          "properties": {
+                            "sku": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "integer"
+                            },
+                            "unitPrice": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sku",
+                            "quantity",
+                            "unitPrice"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "rawBody": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ioError": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ioError"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "expect": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 599
+                    },
+                    "savedOrders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "fields": {
+                      "type": "object",
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "readBack": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "savedOrders"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "order",
+                "expect"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "scenarios"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "max_tokens": 420,
+    "response": "{\n  \"scenarios\": [\n    {\n      \"name\": \"inventory_has_insufficient_stock\",\n      \"order\": {\n        \"sku\": \"SKU1\",\n        \"quantity\": 1\n      },\n      \"expect\": {\n        \"status\": 409,\n        \"savedOrders\": 1\n      }\n    }\n  ]\n}",
+    "finish_reason": "stop"
+  },
+  {
+    "attempt": 15,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Design executable integration tests from the supplied specification.\nReturn only a JSON object matching the scenario schema.\nWhen a focus is given, test only that behavior.\nChoose concrete inputs and observable assertions. Include a mock for each expected dependency call.\nWhen no focus is given, cover successful interactions, validation boundaries,\ndependency errors, and incompatible responses described in the specification.\nCheck important response values and persisted state, in addition to status codes.\nUse distinct test names and deterministic test data.\nDerive expected behavior from the specification. Do not invent undocumented behavior."
+      },
+      {
+        "role": "user",
+        "content": "Generate one scenario for this behavior: A zero quantity returns HTTP 400 from Orders with no Inventory call\n\nAPI contract:\n{\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}\n\nSpecification:\n# Orders and Inventory behavior\n\n- The order input has a SKU and an integer quantity. Quantity below one yields HTTP 400 before any Inventory call. Omit the Inventory mock for this case.\n- For a valid order, Orders sends the quantity to Inventory using the SKU in the reservation path. A valid reservation returns HTTP 200 with the same SKU and quantity and an integer unit price.\n- On success Orders returns HTTP 201 and saves one order. The response includes the SKU, quantity, total, and status CONFIRMED. The total is the quantity multiplied by the unit price. Use a quantity greater than one to verify multiplication. Enable read-back to verify the saved order.\n- Inventory returns HTTP 404 for an unknown product and HTTP 409 for insufficient stock. Orders propagates those statuses. Inventory HTTP 500, malformed JSON, or a reservation inconsistent with the order yields HTTP 502. A connection failure yields HTTP 503. No failing order is saved.\n- In the scenario format, an Inventory mock supplies an HTTP status with an optional JSON or raw body, or supplies only an I/O error string. The expected response can include flat JSON field assertions and a check that the saved order is readable.\n"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9_]*$"
+                },
+                "order": {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sku",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                },
+                "inventoryReply": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 599
+                        },
+                        "json": {
+                          "type": "object",
+                          "properties": {
+                            "sku": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "integer"
+                            },
+                            "unitPrice": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sku",
+                            "quantity",
+                            "unitPrice"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "rawBody": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ioError": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ioError"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "expect": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 599
+                    },
+                    "savedOrders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "fields": {
+                      "type": "object",
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "readBack": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "savedOrders"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "order",
+                "expect"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "scenarios"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "max_tokens": 420,
+    "response": "{\n  \"scenarios\": [\n    {\n      \"name\": \"zero_quantity_returns_http_400\",\n      \"order\": {\n        \"sku\": \"SKU\",\n        \"quantity\": 0\n      },\n      \"expect\": {\n        \"status\": 400,\n        \"savedOrders\": 0\n      }\n    }\n  ]\n}",
+    "finish_reason": "stop"
+  },
+  {
+    "attempt": 16,
+    "provider": "local",
+    "model": "qwen-local",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Design executable integration tests from the supplied specification.\nReturn only a JSON object matching the scenario schema.\nWhen a focus is given, test only that behavior.\nChoose concrete inputs and observable assertions. Include a mock for each expected dependency call.\nWhen no focus is given, cover successful interactions, validation boundaries,\ndependency errors, and incompatible responses described in the specification.\nCheck important response values and persisted state, in addition to status codes.\nUse distinct test names and deterministic test data.\nDerive expected behavior from the specification. Do not invent undocumented behavior."
+      },
+      {
+        "role": "user",
+        "content": "Generate one scenario for this behavior: Successful order with matching Inventory reservation, assert the calculated total\n\nAPI contract:\n{\"orders\": {\"createPath\": \"/api/orders\", \"readPath\": \"/api/orders/{id}\"}, \"inventory\": {\"baseUrl\": \"http://localhost:8081\", \"reservationPath\": \"/api/products/{sku}/reservations\", \"method\": \"POST\", \"bodyFromOrder\": {\"quantity\": \"quantity\"}}}\n\nSpecification:\n# Orders and Inventory behavior\n\n- The order input has a SKU and an integer quantity. Quantity below one yields HTTP 400 before any Inventory call. Omit the Inventory mock for this case.\n- For a valid order, Orders sends the quantity to Inventory using the SKU in the reservation path. A valid reservation returns HTTP 200 with the same SKU and quantity and an integer unit price.\n- On success Orders returns HTTP 201 and saves one order. The response includes the SKU, quantity, total, and status CONFIRMED. The total is the quantity multiplied by the unit price. Use a quantity greater than one to verify multiplication. Enable read-back to verify the saved order.\n- Inventory returns HTTP 404 for an unknown product and HTTP 409 for insufficient stock. Orders propagates those statuses. Inventory HTTP 500, malformed JSON, or a reservation inconsistent with the order yields HTTP 502. A connection failure yields HTTP 503. No failing order is saved.\n- In the scenario format, an Inventory mock supplies an HTTP status with an optional JSON or raw body, or supplies only an I/O error string. The expected response can include flat JSON field assertions and a check that the saved order is readable.\n"
+      }
+    ],
+    "temperature": 0,
+    "response_format": {
+      "type": "json_object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9_]*$"
+                },
+                "order": {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sku",
+                    "quantity"
+                  ],
+                  "additionalProperties": false
+                },
+                "inventoryReply": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "integer",
+                          "minimum": 100,
+                          "maximum": 599
+                        },
+                        "json": {
+                          "type": "object",
+                          "properties": {
+                            "sku": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "integer"
+                            },
+                            "unitPrice": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "sku",
+                            "quantity",
+                            "unitPrice"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "rawBody": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ioError": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ioError"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "expect": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 599
+                    },
+                    "savedOrders": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "fields": {
+                      "type": "object",
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "readBack": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "savedOrders"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "order",
+                "expect"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "scenarios"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "max_tokens": 420,
+    "response": "{\n  \"scenarios\": [\n    {\n      \"name\": \"successful_order\",\n      \"order\": {\n        \"sku\": \"SKU1\",\n        \"quantity\": 10\n      },\n      \"expect\": {\n        \"status\": 201,\n        \"savedOrders\": 1,\n        \"readBack\": true\n      },\n      \"inventoryReply\": {\n        \"status\": 404,\n        \"json\": {\n          \"sku\": \"SKU1\",\n          \"quantity\": 10,\n          \"unitPrice\": 10\n        },\n        \"rawBody\": \"404, unknown product\"\n      }\n    }\n  ]\n}",
+    "finish_reason": "stop"
+  }
+]

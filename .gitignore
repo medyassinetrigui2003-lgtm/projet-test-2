@@ -1,0 +1,10 @@
+**/target/
+.idea/
+*.iml
+.vscode/
+.tools/
+*.log
+*.mp4
+__pycache__/
+.env
+.env.*
